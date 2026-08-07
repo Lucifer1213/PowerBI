@@ -1,0 +1,231 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "tbl_f1_comparison",
+  "position": {
+    "x": 170,
+    "y": 530,
+    "z": 22,
+    "height": 130,
+    "width": 480,
+    "tabOrder": 22
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Reserves_Resources"
+                    }
+                  },
+                  "Property": "Published F1 Tonnes"
+                }
+              },
+              "queryRef": "Reserves_Resources.Published F1 Tonnes",
+              "nativeQueryRef": "Published F1 Tonnes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Reserves_Resources"
+                    }
+                  },
+                  "Property": "Published F1 Grade"
+                }
+              },
+              "queryRef": "Reserves_Resources.Published F1 Grade",
+              "nativeQueryRef": "Published F1 Grade"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Reserves_Resources"
+                    }
+                  },
+                  "Property": "Published F1 Metal"
+                }
+              },
+              "queryRef": "Reserves_Resources.Published F1 Metal",
+              "nativeQueryRef": "Published F1 Metal"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "LayerB_Simulated"
+                    }
+                  },
+                  "Property": "Sim F1 Tonnes"
+                }
+              },
+              "queryRef": "LayerB_Simulated.Sim F1 Tonnes",
+              "nativeQueryRef": "Sim F1 Tonnes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "LayerB_Simulated"
+                    }
+                  },
+                  "Property": "Sim F1 Grade"
+                }
+              },
+              "queryRef": "LayerB_Simulated.Sim F1 Grade",
+              "nativeQueryRef": "Sim F1 Grade"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "LayerB_Simulated"
+                    }
+                  },
+                  "Property": "Sim F1 Metal"
+                }
+              },
+              "queryRef": "LayerB_Simulated.Sim F1 Metal",
+              "nativeQueryRef": "Sim F1 Metal"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Published F1 vs simulated F1 at 0.30 g/t cut-off'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "background": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2B3139'"
+                    }
+                  }
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table comparing the published F1 tonnes, grade and metal factors to the simulated F1 factors at a 0.30 gram per tonne cut-off.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "flt_cutoff_030",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "LayerB_Simulated"
+              }
+            },
+            "Property": "Cut-off g/t"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "l",
+              "Entity": "LayerB_Simulated",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "l"
+                          }
+                        },
+                        "Property": "Cut-off g/t"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "0.3D"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+table Dim_Date
+	lineageTag: c36e339d-7580-4307-84da-d6c53c63365c
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: deb931c8-1625-464c-a1df-0cd1ce7a6e35
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 2a32afdf-b0b9-4f79-897d-41a999e1f8ad
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quarter No'
+		isHidden
+		formatString: 0
+		lineageTag: 2e3191e1-3bb5-450e-a298-f13b773de042
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Quarter No]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 5cb583ba-6557-429d-8d23-5a8229694451
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+		sortByColumn: 'Quarter No'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Qtr'
+		lineageTag: db9309bc-9fbe-4cdf-89da-04c495d71991
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Qtr]
+		sortByColumn: 'Year Qtr Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Qtr Sort'
+		isHidden
+		formatString: 0
+		lineageTag: d2f0b6c7-7e00-4b6b-a64d-38a5d9b4c700
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year Qtr Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: e4c22843-02f8-403a-8a31-c47ee07b8ed6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Quarter End'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d6488790-df84-4633-80b1-aa28ff2c9662
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Is Quarter End]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Year End'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: aeb03348-69b1-4397-a6ca-68515b869e52
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Is Year End]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Date = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS(
+				    CALENDAR( DATE(2017,1,1), DATE(2033,12,31) ),
+				    "Year",        YEAR([Date]),
+				    "Quarter No",  QUARTER([Date]),
+				    "Quarter",     "Q" & QUARTER([Date]),
+				    "Year Qtr",    YEAR([Date]) & " Q" & QUARTER([Date]),
+				    "Year Qtr Sort", YEAR([Date]) * 10 + QUARTER([Date]),
+				    "Month",       FORMAT([Date], "MMM"),
+				    "Is Quarter End", [Date] = EOMONTH([Date], 0) && MOD(MONTH([Date]), 3) = 0,
+				    "Is Year End",    MONTH([Date]) = 12 && DAY([Date]) = 31
+				)
+
+	annotation PBI_Id = 55996a049cb64db1bbd3b533e832a228
+

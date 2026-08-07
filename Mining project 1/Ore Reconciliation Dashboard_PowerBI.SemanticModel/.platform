@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Ore Reconciliation Dashboard_PowerBI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "374bad36-4f92-432d-aeca-80b8b270bf5b"
+  }
+}

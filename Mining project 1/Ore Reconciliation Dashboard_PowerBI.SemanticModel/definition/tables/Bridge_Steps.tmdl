@@ -1,0 +1,44 @@
+table Bridge_Steps
+	lineageTag: 8f6c2a4e-1b3d-4e7a-9c5f-2d8b6a1e4f70
+
+	/// Switches on the selected bridge step and returns the matching variance-bridge measure, so the five steps can share a single waterfall category axis. Sort by Order, not alphabetically.
+	measure 'Bridge Step Value' =
+			SWITCH( SELECTEDVALUE( Bridge_Steps[Step] ),
+			    "Plan", [Bridge Base (oz)],
+			    "Tonnage", [Tonnage Effect (oz)],
+			    "Grade", [Grade Effect (oz)],
+			    "Recovery", [Recovery Effect (oz)],
+			    "Actual", [Au Produced (Annual)],
+			    BLANK() )
+		formatString: #,##0;(#,##0)
+		displayFolder: 06 Variance Bridge
+		lineageTag: 3a9d7e52-6c14-4f88-b2a0-5e9c1d3a7b64
+
+	column Step
+		dataType: string
+		lineageTag: 1d4e8f36-9a72-4c15-8e60-3b7d5a2c9f18
+		summarizeBy: none
+		sourceColumn: Step
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6e2b9c74-3f18-4a52-9d6e-8c1a4f7b3e50
+		summarizeBy: sum
+		sourceColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bridge_Steps = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Step", STRING, "Order", INTEGER,
+				    {
+				        {"Plan", 1}, {"Tonnage", 2}, {"Grade", 3}, {"Recovery", 4}, {"Actual", 5}
+				    }
+				)
+
+	annotation PBI_Id = 7c4e9a3162b8455f8d2e6a1c9f3b7d40

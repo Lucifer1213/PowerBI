@@ -1,0 +1,73 @@
+table Dim_Mine
+	lineageTag: bcdf119b-cffd-4b2d-8a13-364aa7956b8e
+
+	column Mine
+		lineageTag: ae3eb51e-86c6-45a1-a92e-fcab38b2bcf4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mine]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company
+		lineageTag: fa65f052-8441-4e8b-921f-89335aeb7e1a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Company]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Commodity
+		lineageTag: ceb4980e-cb48-478e-a148-53c47ebb8b2e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Commodity]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Method
+		lineageTag: d6ae8108-5d37-4fe2-8de8-0d1a14f20984
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Method]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		lineageTag: 28eb9242-c26b-4d29-b077-0464eaacd47a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Country]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nameplate tpd'
+		formatString: 0
+		lineageTag: 7b348f33-ee72-4ef4-9b4a-f29beeb14eb5
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Nameplate tpd]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Operation'
+		lineageTag: c40b79e3-4970-481b-b2cd-762f23afbf2d
+		isNameInferred
+		sourceColumn: [Is Operation]
+
+	partition Dim_Mine = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Mine", STRING, "Company", STRING, "Commodity", STRING,
+				    "Method", STRING, "Country", STRING, "Nameplate tpd", INTEGER,
+				    "Is Operation", BOOLEAN,
+				    {
+				        {"Rainy River",  "New Gold", "Gold",        "Open Pit + Underground", "Canada", 25400, TRUE},
+				        {"New Afton",    "New Gold", "Copper-Gold", "Block Cave",             "Canada", 16000, TRUE},
+				        {"Consolidated", "New Gold", "Gold",        "Portfolio roll-up",      "Canada",     0, FALSE}
+				    }
+				)
+
+	annotation PBI_Id = d9462cc83b57443ca408a3d43e6dbeec
+

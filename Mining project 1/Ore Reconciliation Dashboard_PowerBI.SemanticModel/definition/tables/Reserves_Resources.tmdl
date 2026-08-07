@@ -1,0 +1,178 @@
+table Reserves_Resources
+	lineageTag: 36df47ae-33c7-47fa-b19d-2995b198aefb
+
+	/// Total proven and probable reserve tonnes at 31 Dec 2024. Stated at a MILL FEED reference point, already diluted and with mining recovery applied.
+	measure 'Reserve Tonnes' =
+			CALCULATE( SUM( Reserves_Resources[Tonnes] ),
+			    Reserves_Resources[Statement] = "Reserve",
+			    Reserves_Resources[Zone] = "TOTAL" )
+		formatString: #,##0
+		displayFolder: 04 Reserve
+		lineageTag: b2b45fe6-fe56-487a-96c4-5f4ef74bee9e
+
+	measure 'Reserve Contained Au (oz)' =
+			CALCULATE( SUM( Reserves_Resources[Contained Au oz] ),
+			    Reserves_Resources[Statement] = "Reserve",
+			    Reserves_Resources[Zone] = "TOTAL" )
+		formatString: #,##0
+		displayFolder: 04 Reserve
+		lineageTag: 5c4c4373-3bd6-40a8-bcc3-5bdec76fa3c5
+
+	measure 'Reserve Grade (g/t)' = DIVIDE( [Reserve Contained Au (oz)] * 31.1035, [Reserve Tonnes] )
+		formatString: 0.00
+		displayFolder: 04 Reserve
+		lineageTag: cb88e76c-f369-4cf1-b822-24371b5d3c08
+
+	/// Rainy River 2025 NI 43-101, Section 1.7, p.21. Reserve model reports 4% MORE tonnes than the grade control model.
+	measure 'Published F1 Tonnes' = 1.04
+		formatString: 0.000
+		displayFolder: 08 Published F1 (REAL)
+		lineageTag: 713c3265-f594-4729-a16a-118a0044b01f
+
+	/// Reserve model reports 3% LOWER gold grade than the grade control model.
+	measure 'Published F1 Grade' = 0.97
+		formatString: 0.000
+		displayFolder: 08 Published F1 (REAL)
+		lineageTag: eef113e6-428e-4df3-84b0-d0935d1e5139
+
+	/// Reserve model reports 1% MORE contained gold than the grade control model.
+	measure 'Published F1 Metal' = 1.01
+		formatString: 0.000
+		displayFolder: 08 Published F1 (REAL)
+		lineageTag: fa296c59-0a5d-4d38-96db-3b5eb3b5d075
+
+	/// The citation for the published F1. This is a rare disclosure — most operators treat model-versus-grade-control as confidential.
+	measure 'Published F1 Citation' =
+			"Rainy River 2025 NI 43-101, Section 1.7, p.21: reserve model vs grade control model = " &
+			"+4% tonnes, -3% gold grade, +1% contained gold. Grade control model is ordinary kriging on " &
+			"blasthole and RC data with a 15 x 15 x 15 m search. Detail in Table 14-14, p.139."
+		displayFolder: 08 Published F1 (REAL)
+		lineageTag: ef705e14-244c-4aa5-80ec-041745d64e82
+
+	/// Why F1 and F2 are not computed from the data in this model.
+	measure 'F1 F2 Availability Note' =
+			"F1 and F2 are NOT computed here. F1 requires the grade control model and F2 requires grade " &
+			"control against mill delivery; neither is published at period level by any operator. This " &
+			"model surfaces the one disclosed F1 as a cited constant and demonstrates the mechanism on " &
+			"Layer B. A computed F1 from public disclosure would not survive technical review."
+		displayFolder: 08 Published F1 (REAL)
+		lineageTag: 10c3a396-7f2c-4873-b8d7-ebbd9054060b
+
+	/// Reference-point warning. Reserves are stated at mill feed with dilution and mining recovery already applied; the resource model is in situ and undiluted. Comparing them directly yields a dilution factor masquerading as a reconciliation factor.
+	measure 'Reference Point Check' =
+			VAR Statements = DISTINCTCOUNT( Reserves_Resources[Statement] )
+			RETURN
+			IF( Statements > 1,
+			    "WARNING: Reserve and Resource rows are both in context. Resources are reported EXCLUSIVE " &
+			    "of Reserves and sit at a different reference point (in situ, undiluted). Adding them " &
+			    "double-counts; dividing them gives a dilution factor, not a reconciliation factor.",
+			    BLANK() )
+		displayFolder: 02 Data Integrity
+		lineageTag: 9e15c41c-cd7d-4368-9a85-7b670b840e57
+
+	column Statement
+		dataType: string
+		lineageTag: 16bee28d-c4df-4a95-81bd-e0ac53cb5552
+		summarizeBy: none
+		sourceColumn: Statement
+
+	column Zone
+		dataType: string
+		lineageTag: 53fe4cd4-8026-4d2d-b930-c41f48870671
+		summarizeBy: none
+		sourceColumn: Zone
+
+	column Category
+		dataType: string
+		lineageTag: f9faaea9-d56e-4a49-802b-84c118461cce
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Tonnes kt'
+		dataType: double
+		lineageTag: 1c185476-cea1-4bce-8b83-772951352aa3
+		summarizeBy: sum
+		sourceColumn: Tonnes kt
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Au g/t'
+		dataType: double
+		lineageTag: 9dc2c662-4d57-49e6-85a0-1eb2a63db353
+		summarizeBy: sum
+		sourceColumn: Au g/t
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ag g/t'
+		dataType: double
+		lineageTag: 7aabb719-21a3-450b-a7c3-9cc5680f393e
+		summarizeBy: sum
+		sourceColumn: Ag g/t
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Au koz'
+		dataType: double
+		lineageTag: 93ff3409-06be-4821-b9e1-52804b6692db
+		summarizeBy: sum
+		sourceColumn: Au koz
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ag koz'
+		dataType: double
+		lineageTag: 12389c73-9903-4a0c-92dd-557d15f1b705
+		summarizeBy: sum
+		sourceColumn: Ag koz
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mine
+		dataType: string
+		lineageTag: a7a87d4a-a9b5-4643-bf98-445ad3f43466
+		summarizeBy: none
+		sourceColumn: Mine
+
+	column EffectiveDate
+		dataType: dateTime
+		lineageTag: 1c0c99b7-c8af-49c6-8095-a46eca6c080a
+		summarizeBy: none
+		sourceColumn: EffectiveDate
+
+	column Tonnes
+		dataType: double
+		isHidden
+		lineageTag: 1d39f229-4b6a-40dc-a4ee-71b8169ea151
+		summarizeBy: sum
+		sourceColumn: Tonnes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Contained Au oz'
+		dataType: double
+		isHidden
+		lineageTag: 6f02b054-597d-4eaa-94d7-46dae99ba492
+		summarizeBy: sum
+		sourceColumn: Contained Au oz
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Reserves_Resources = m
+		mode: import
+		source =
+				let
+				    Source   = Excel.Workbook(File.Contents(SourceFile), null, true),
+				    Sheet    = Source{[Item="Reserves_Resources", Kind="Sheet"]}[Data],
+				    Skipped  = Table.Skip(Sheet, 3),
+				    Promoted = Table.PromoteHeaders(Skipped, [PromoteAllScalars=true]),
+				    Kept     = Table.SelectRows(Promoted, each Value.Is([#"Tonnes kt"], type number)),
+				    Cols     = Table.SelectColumns(Kept, {"Statement","Zone","Category","Tonnes kt","Au g/t","Ag g/t","Au koz","Ag koz"}),
+				    Typed    = Table.TransformColumnTypes(Cols, {{"Statement", type text},{"Zone", type text},{"Category", type text},{"Tonnes kt", type number},{"Au g/t", type number},{"Ag g/t", type number},{"Au koz", type number},{"Ag koz", type number}}),
+				    WithMine = Table.AddColumn(Typed, "Mine", each "Rainy River", type text),
+				    WithEnd  = Table.AddColumn(WithMine, "EffectiveDate", each #date(2024,12,31), type date),
+				    WithT    = Table.AddColumn(WithEnd, "Tonnes", each [#"Tonnes kt"] * 1000, type number),
+				    Final    = Table.AddColumn(WithT, "Contained Au oz", each [#"Au koz"] * 1000, type number)
+				in
+				    Final
+

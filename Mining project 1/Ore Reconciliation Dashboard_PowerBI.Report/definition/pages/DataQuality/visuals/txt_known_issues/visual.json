@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "txt_known_issues",
+  "position": {
+    "x": 670,
+    "y": 540,
+    "z": 22,
+    "height": 130,
+    "width": 470,
+    "tabOrder": 22
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "New Afton FY2022 — recomputing ounces from tonnes × grade × recovery gives 42,183 against 37,788 reported, an 11.6% gap where every other row is under 1%. The FY2022 milled rate of 9,105 tpd reads higher than Q4's 6,938 tpd, which cannot be right. Back-solving suggests ≈8,160 tpd. Flagged, not silently corrected.",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "fontFamily": "Segoe UI",
+                      "color": "#C9CED6"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Table 14-14, p.139 — the detailed reserve-vs-grade-control table. Headline figures captured from S1.7; underlying tonnes and grades not yet read.",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "fontFamily": "Segoe UI",
+                      "color": "#C9CED6"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,229 @@
+table Fact_Recon
+	lineageTag: 49198ee2-83bb-4f5c-ac96-ee0595a6077f
+
+	/// Tonnes at whichever reconciliation stage is in filter context. Slice by Dim_Source to move along the mine-to-mill chain.
+	measure 'Stage Tonnes' = SUM( Fact_Recon[Tonnes] )
+		formatString: #,##0
+		displayFolder: 10 Stage (Fact_Recon)
+		lineageTag: cd3e37cf-ce98-460b-84d5-07e56ec55e95
+
+	measure 'Stage Contained (oz)' = SUM( Fact_Recon[Contained oz] )
+		formatString: #,##0
+		displayFolder: 10 Stage (Fact_Recon)
+		lineageTag: d510f2b3-1fe1-4628-8172-436e5bceb395
+
+	measure 'Stage Recovered (oz)' = SUM( Fact_Recon[Recovered oz] )
+		formatString: #,##0
+		displayFolder: 10 Stage (Fact_Recon)
+		lineageTag: ff7c1872-7afe-4cef-932b-cef990910108
+
+	/// Tonnage-weighted grade at the selected stage, recomputed from contained metal and tonnes.
+	measure 'Stage Grade (g/t)' = DIVIDE( [Stage Contained (oz)] * 31.1035, [Stage Tonnes] )
+		formatString: 0.00
+		displayFolder: 10 Stage (Fact_Recon)
+		lineageTag: 9bf85437-ecdc-4679-915f-3a28a47a356b
+
+	measure 'Tonnes @ Reserve' = CALCULATE( [Stage Tonnes], Dim_Source[Source] = "Reserve Model" )
+		formatString: #,##0
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: e695359f-a5c0-4154-975b-baa6789ebc22
+
+	measure 'Tonnes @ Plan' = CALCULATE( [Stage Tonnes], Dim_Source[Source] = "LOM Plan" )
+		formatString: #,##0
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: 66eef285-f38f-42b8-9ca8-8a00f120f051
+
+	measure 'Tonnes @ Mill' = CALCULATE( [Stage Tonnes], Dim_Source[Source] = "Mill Receipt" )
+		formatString: #,##0
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: 1685db4f-8470-4e96-bc02-90be8988cfeb
+
+	measure 'Contained @ Reserve' = CALCULATE( [Stage Contained (oz)], Dim_Source[Source] = "Reserve Model" )
+		formatString: #,##0
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: d1d5020e-aad2-4f3f-9bde-73a71f9d08e0
+
+	measure 'Contained @ Plan' = CALCULATE( [Stage Contained (oz)], Dim_Source[Source] = "LOM Plan" )
+		formatString: #,##0
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: a11d1508-57c5-43d1-9738-1bf6c6b3fb79
+
+	measure 'Contained @ Mill' = CALCULATE( [Stage Contained (oz)], Dim_Source[Source] = "Mill Receipt" )
+		formatString: #,##0
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: 9e12bb92-e22b-4549-8024-0b8eee342490
+
+	measure 'Grade @ Reserve' = DIVIDE( [Contained @ Reserve] * 31.1035, [Tonnes @ Reserve] )
+		formatString: 0.00
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: c028264e-1653-4159-9bf0-fe71bb5c873f
+
+	measure 'Grade @ Plan' = DIVIDE( [Contained @ Plan] * 31.1035, [Tonnes @ Plan] )
+		formatString: 0.00
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: 72d723a7-52d2-4fa3-a840-0182b7986553
+
+	measure 'Grade @ Mill' = DIVIDE( [Contained @ Mill] * 31.1035, [Tonnes @ Mill] )
+		formatString: 0.00
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: c16ad20d-22ef-4dfa-bfa3-866367ce4d1d
+
+	/// Mill tonnes divided by reserve-model tonnes. Meaningful CUMULATIVELY, over the life of the reserve. A single year against a full reserve statement is not a reconciliation factor.
+	measure 'F3 Tonnes (cumulative)' = DIVIDE( [Tonnes @ Mill], [Tonnes @ Reserve] )
+		formatString: 0.000
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: bddd664c-5320-4ca8-abde-6846d675aba9
+
+	measure 'F3 Grade (cumulative)' = DIVIDE( [Grade @ Mill], [Grade @ Reserve] )
+		formatString: 0.000
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: e221b701-ec79-4aeb-af58-d9db1edcfbcf
+
+	measure 'F3 Metal (cumulative)' = DIVIDE( [Contained @ Mill], [Contained @ Reserve] )
+		formatString: 0.000
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: 85821eaa-4ddc-498c-9c35-ee14d895dc62
+
+	/// Reminds the reader what F3 does and does not mean here. The reserve statement is a point-in-time 31 Dec 2024 figure, so F3 is only interpretable as a cumulative depletion comparison, not per year.
+	measure 'F3 Interpretation Note' =
+			"F3 compares mill delivery against the 31 Dec 2024 reserve statement. It is interpretable " &
+			"only CUMULATIVELY, against reserve depleted. Year-by-year F3 is meaningless because annual " &
+			"reserve depletion is not disclosed. Use Plan Attainment for period-level comparison."
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: 4f5d0803-3f17-4888-bf13-93f61b77bf21
+
+	/// Sense-check that the LOM plan processes the reserve. Should sit near 1.000 - the plan is built from the reserve, so any material gap means the two are on different reference points or vintages.
+	measure 'Plan vs Reserve Tonnes' = DIVIDE( [Tonnes @ Plan], [Tonnes @ Reserve] )
+		formatString: 0.000
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: fbd623f5-9431-4bcf-877b-0f5c5e0021e9
+
+	/// Same check on contained metal. The small residual is grade rounding in the published schedule.
+	measure 'Plan vs Reserve Metal' = DIVIDE( [Contained @ Plan], [Contained @ Reserve] )
+		formatString: 0.000
+		displayFolder: 11 Reconciliation Factors
+		lineageTag: 380a480e-e114-4493-a5ff-ffd13287366c
+
+	column Mine
+		lineageTag: adc63131-f03a-4307-9f99-5e845f0aa032
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mine]
+
+		annotation SummarizationSetBy = Automatic
+
+	column PeriodEnd
+		formatString: General Date
+		lineageTag: 6afa8ec9-c3c7-4bc8-8b13-6c8da1d45e84
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [PeriodEnd]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Period Type'
+		lineageTag: 4cfbe9fd-93aa-42a4-a8af-4178922e7325
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Period Type]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		lineageTag: 94d36e53-fa68-4d72-9795-e02fb22cabaa
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Source]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Scenario
+		lineageTag: 6b2c47f4-768e-4e53-bc98-9d01822ec3ef
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Scenario]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Layer
+		lineageTag: a5b7d2bc-5873-4799-8529-c6f1cca7b93e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Layer]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tonnes
+		lineageTag: cad1b832-4310-4ad8-8337-2d64dd615333
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Tonnes]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Contained oz'
+		lineageTag: 6a630539-b37d-4266-9741-c91dbf1d8f32
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Contained oz]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Recovered oz'
+		lineageTag: 343a4a1f-df49-4765-8701-95e7758d30fc
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Recovered oz]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Fact_Recon = calculated
+		mode: import
+		source =
+				UNION(
+				    SELECTCOLUMNS( Plan_LOM,
+				        "Mine",         Plan_LOM[Mine],
+				        "PeriodEnd",    Plan_LOM[PeriodEnd],
+				        "Period Type",  "Year",
+				        "Source",       "LOM Plan",
+				        "Scenario",     "Plan",
+				        "Layer",        "REAL",
+				        "Tonnes",       Plan_LOM[Tonnes Planned],
+				        "Contained oz", Plan_LOM[Contained Au oz],
+				        "Recovered oz", Plan_LOM[Recovered Au oz] ),
+				    SELECTCOLUMNS(
+				        FILTER( Actuals_KPI,
+				                Actuals_KPI[Type] = "Year"
+				             && Actuals_KPI[Vintage] = "As first reported" ),
+				        "Mine",         Actuals_KPI[Mine],
+				        "PeriodEnd",    Actuals_KPI[PeriodEnd],
+				        "Period Type",  "Year",
+				        "Source",       "Mill Receipt",
+				        "Scenario",     "Actual",
+				        "Layer",        "REAL",
+				        "Tonnes",       Actuals_KPI[Tonnes Milled],
+				        "Contained oz", Actuals_KPI[Contained Au oz],
+				        "Recovered oz", Actuals_KPI[Recovered Au oz] ),
+				    SELECTCOLUMNS(
+				        FILTER( Reserves_Resources,
+				                Reserves_Resources[Statement] = "Reserve"
+				             && Reserves_Resources[Zone] = "TOTAL" ),
+				        "Mine",         Reserves_Resources[Mine],
+				        "PeriodEnd",    Reserves_Resources[EffectiveDate],
+				        "Period Type",  "Year",
+				        "Source",       "Reserve Model",
+				        "Scenario",     "Plan",
+				        "Layer",        "REAL",
+				        "Tonnes",       Reserves_Resources[Tonnes],
+				        "Contained oz", Reserves_Resources[Contained Au oz],
+				        "Recovered oz", DIVIDE( 0, 0 ) )
+				)
+
+	annotation PBI_Id = 4b5b6c8632c149588385777377932b1e
+

@@ -1,0 +1,162 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "chart_grade_tonnage",
+  "position": {
+    "x": 170,
+    "y": 250,
+    "z": 20,
+    "height": 260,
+    "width": 620,
+    "tabOrder": 20
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "LayerB_Simulated"
+                    }
+                  },
+                  "Property": "Cut-off g/t"
+                }
+              },
+              "queryRef": "LayerB_Simulated.Cut-off g/t",
+              "nativeQueryRef": "Cut-off g/t",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "LayerB_Simulated"
+                    }
+                  },
+                  "Property": "Sim Resource Tonnes (Mt)"
+                }
+              },
+              "queryRef": "LayerB_Simulated.Sim Resource Tonnes (Mt)",
+              "nativeQueryRef": "Sim Resource Tonnes (Mt)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "LayerB_Simulated"
+                    }
+                  },
+                  "Property": "Sim GC Tonnes (Mt)"
+                }
+              },
+              "queryRef": "LayerB_Simulated.Sim GC Tonnes (Mt)",
+              "nativeQueryRef": "Sim GC Tonnes (Mt)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Grade–tonnage curve: smoothed 20×20×10 m model vs 5 m grade control'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "background": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2B3139'"
+                    }
+                  }
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9CA6B4'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "LayerB_Simulated.Sim Resource Tonnes (Mt)"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#A46BE5'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "LayerB_Simulated.Sim GC Tonnes (Mt)"
+          }
+        }
+      ]
+    }
+  }
+}

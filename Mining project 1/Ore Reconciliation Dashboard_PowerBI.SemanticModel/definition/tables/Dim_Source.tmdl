@@ -1,0 +1,49 @@
+table Dim_Source
+	lineageTag: 87924d5d-4c10-4c57-827a-1092e5342ceb
+
+	column Source
+		lineageTag: be11f47c-b973-4190-869d-187f57bf5eb7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Source]
+		sortByColumn: Stage
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stage
+		isHidden
+		formatString: 0
+		lineageTag: 3d439413-54d0-4f93-a0bf-1f2f61e37581
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Stage]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reference Point'
+		lineageTag: 283f7d67-dc52-4809-b7e3-eb98a56221d6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Reference Point]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Source = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Source", STRING, "Stage", INTEGER, "Reference Point", STRING,
+				    {
+				        {"Resource Model",     1, "In situ, undiluted"},
+				        {"Reserve Model",      2, "Mill feed, diluted, mining recovery applied"},
+				        {"LOM Plan",           3, "Mill feed"},
+				        {"Grade Control (SIM)",4, "SMU support - SIMULATED"},
+				        {"Mine Production",    5, "Ex-pit / ex-stope"},
+				        {"Mill Receipt",       6, "Weightometer"},
+				        {"Guidance",           7, "Recovered metal"}
+				    }
+				)
+
+	annotation PBI_Id = 5221d8bb2b5247d6a3e6861b06ed6e25
+

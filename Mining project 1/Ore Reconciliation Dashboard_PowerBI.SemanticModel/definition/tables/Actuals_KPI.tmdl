@@ -1,0 +1,565 @@
+table Actuals_KPI
+	lineageTag: 463b97af-895f-4811-ac32-dc9daef88b5e
+
+	/// Dry tonnes milled. Derived in Power Query as reported tonnes-per-calendar-day multiplied by days in period.
+	measure 'Tonnes Milled (t)' = SUM( Actuals_KPI[Tonnes Milled] )
+		formatString: #,##0
+		displayFolder: 01 Core
+		lineageTag: 2d66fb94-9715-4d07-bc9a-f73607e7fc22
+
+	/// Gold contained in mill feed before recovery. Additive, so it can be safely summed across periods.
+	measure 'Contained Au (oz)' = SUM( Actuals_KPI[Contained Au oz] )
+		formatString: #,##0
+		displayFolder: 01 Core
+		lineageTag: 0fac12e8-2303-4abe-a70a-dafabb391fea
+
+	/// Contained gold multiplied by reported recovery. Additive.
+	measure 'Recovered Au (oz)' = SUM( Actuals_KPI[Recovered Au oz] )
+		formatString: #,##0
+		displayFolder: 01 Core
+		lineageTag: be0e6c55-cbcb-4920-b4fa-f16d172cc4ff
+
+	/// Gold ounces as reported by the company.
+	measure 'Au Produced (oz)' = SUM( Actuals_KPI[Au Produced oz] )
+		formatString: #,##0
+		displayFolder: 01 Core
+		lineageTag: 24770b3b-e50b-42fd-8ecb-b1ab7b2d9af6
+
+	/// TONNAGE-WEIGHTED head grade. Never take an arithmetic mean of grades: Rainy River milled 1.44 g/t in Q3 2025 against 0.97 g/t over nine months, and averaging those corresponds to no tonne of rock that ever existed.
+	measure 'Weighted Head Grade (g/t)' = DIVIDE( [Contained Au (oz)] * 31.1035, [Tonnes Milled (t)] )
+		formatString: 0.00
+		displayFolder: 01 Core
+		lineageTag: 0f9bc8f9-a060-400d-b99f-d724e5e6c30f
+
+	/// Recovery weighted by CONTAINED METAL, not by tonnes. Weighting by tonnes lets a large low-grade period drag the average toward a recovery that never applied to much gold.
+	measure 'Weighted Recovery (%)' = DIVIDE( [Recovered Au (oz)], [Contained Au (oz)] )
+		formatString: 0.0%
+		displayFolder: 01 Core
+		lineageTag: 3cda6d3a-5d7d-4ea1-9d24-14cfe3eccca9
+
+	/// Open pit plus underground ore tonnes mined.
+	measure 'Ore Mined (t)' = SUM( Actuals_KPI[Ore Mined t] )
+		formatString: #,##0
+		displayFolder: 01 Core
+		lineageTag: 6090b8f4-c494-41ee-9303-c89ef5135c21
+
+	/// Total waste tonnes mined, operating plus capitalised.
+	measure 'Waste Mined (t)' = SUM( Actuals_KPI[Waste Mined t] )
+		formatString: #,##0
+		displayFolder: 01 Core
+		lineageTag: 533fc0bd-2075-4422-a043-945d96b115b2
+
+	/// Strip ratio recomputed from tonnes rather than averaged from the reported ratio. Averaging a ratio of ratios compounds the error.
+	measure 'Weighted Strip Ratio' = DIVIDE( SUM( Actuals_KPI[Waste Mined t] ), SUMX( Actuals_KPI, COALESCE( Actuals_KPI[OP Ore tpd], 0 ) * Actuals_KPI[Days] ) )
+		formatString: 0.00
+		displayFolder: 01 Core
+		lineageTag: b7e358eb-04b3-4a62-8999-eab2975e2956
+
+	/// Ore mined less ore milled. Positive builds stockpile, negative draws it down. In real operations this never closes perfectly.
+	measure 'Stockpile Movement (t)' = [Ore Mined (t)] - [Tonnes Milled (t)]
+		formatString: #,##0;(#,##0)
+		displayFolder: 01 Core
+		lineageTag: aa0a10ad-34cf-4633-82d7-0936249fc721
+
+	/// GUARD MEASURE. Actuals_KPI holds quarters, nine-month periods and full years side by side. Summing across them double-counts, and it does so silently. Put this on every page that touches this table; it stays blank when the model is used correctly.
+	measure 'Period Grain Check' =
+			VAR Grains = DISTINCTCOUNT( Actuals_KPI[Type] )
+			RETURN
+			IF( Grains > 1,
+			    "WARNING: " & Grains & " period grains in filter context (quarter / 9-month / year). " &
+			    "These overlap and will double-count. Add a Type slicer.",
+			    BLANK() )
+		displayFolder: 02 Data Integrity
+		lineageTag: d5d3e298-596c-4ffa-a56b-0fcc2554d54a
+
+	/// Actual mill tonnes restricted to full-year rows, so plan-versus-actual compares like with like.
+	measure 'Actual Tonnes (Annual)' = CALCULATE( [Tonnes Milled (t)], Actuals_KPI[Type] = "Year" )
+		formatString: #,##0
+		displayFolder: 05 Reconciliation
+		lineageTag: bd086e7a-5dd5-40a2-a1b8-efa4ca323b4e
+
+	measure 'Actual Contained (Annual)' = CALCULATE( [Contained Au (oz)], Actuals_KPI[Type] = "Year" )
+		formatString: #,##0
+		displayFolder: 05 Reconciliation
+		lineageTag: 69b8f46e-f071-430a-a090-c4a2c727922e
+
+	measure 'Actual Grade (Annual)' = CALCULATE( [Weighted Head Grade (g/t)], Actuals_KPI[Type] = "Year" )
+		formatString: 0.00
+		displayFolder: 05 Reconciliation
+		lineageTag: 336f1878-a353-467a-9300-6c51fa4f812b
+
+	measure 'Actual Recovery (Annual)' = CALCULATE( [Weighted Recovery (%)], Actuals_KPI[Type] = "Year" )
+		formatString: 0.0%
+		displayFolder: 05 Reconciliation
+		lineageTag: 3aa02a06-4596-47ce-b678-d655ecdbbf9d
+
+	measure 'Plan Attainment Tonnes' = DIVIDE( [Actual Tonnes (Annual)], [Plan Tonnes (Matched Years)] )
+		formatString: 0.000
+		displayFolder: 05 Reconciliation
+		lineageTag: 0f59c50a-1f27-4a6b-bb69-4f2b25b41b45
+
+	measure 'Plan Attainment Grade' = DIVIDE( [Actual Grade (Annual)], [Plan Grade (Matched Years)] )
+		formatString: 0.000
+		displayFolder: 05 Reconciliation
+		lineageTag: 9c756fe7-d37b-4d9c-9269-37cd5b300747
+
+	measure 'Plan Attainment Metal' = DIVIDE( [Actual Contained (Annual)], [Plan Contained (Matched Years)] )
+		formatString: 0.000
+		displayFolder: 05 Reconciliation
+		lineageTag: 2d0c90bd-cb0b-42cb-994b-8efc17917f28
+
+	measure 'Au Produced (Annual)' = CALCULATE( [Au Produced (oz)], Actuals_KPI[Type] = "Year" )
+		formatString: #,##0
+		displayFolder: 05 Reconciliation
+		lineageTag: b51f9773-85b4-438d-abca-4738df118d07
+
+	/// Starting point of the variance bridge: recovered ounces the LOM plan called for, in the years where an actual exists.
+	measure 'Bridge Base (oz)' = [Plan Recovered (Matched Years)]
+		formatString: #,##0;(#,##0)
+		displayFolder: 06 Variance Bridge
+		lineageTag: 00f0af0b-c8bc-4c28-bcfe-8f6cf3dd88a1
+
+	/// Ounces attributable to milling more or less rock than planned. Grade and recovery held at plan.
+	measure 'Tonnage Effect (oz)' =
+			DIVIDE(
+			    ( [Actual Tonnes (Annual)] - [Plan Tonnes (Matched Years)] ) * [Plan Grade (Matched Years)],
+			    31.1035 ) * [Plan Recovery (Matched Years)]
+		formatString: #,##0;(#,##0)
+		displayFolder: 06 Variance Bridge
+		lineageTag: 6418506b-9149-497f-a927-6c993e08bd4c
+
+	/// Ounces attributable to grade differing from plan. Tonnes at actual, recovery still at plan.
+	measure 'Grade Effect (oz)' =
+			DIVIDE(
+			    [Actual Tonnes (Annual)] * ( [Actual Grade (Annual)] - [Plan Grade (Matched Years)] ),
+			    31.1035 ) * [Plan Recovery (Matched Years)]
+		formatString: #,##0;(#,##0)
+		displayFolder: 06 Variance Bridge
+		lineageTag: 576f3e6f-003f-4316-849f-4d8ed740f8bb
+
+	/// Ounces attributable to metallurgical recovery differing from plan. Tonnes and grade both at actual.
+	measure 'Recovery Effect (oz)' = [Actual Contained (Annual)] * ( [Actual Recovery (Annual)] - [Plan Recovery (Matched Years)] )
+		formatString: #,##0;(#,##0)
+		displayFolder: 06 Variance Bridge
+		lineageTag: 13181649-9474-4f22-977f-96a038538599
+
+	/// Should be small. Absorbs rounding in published grade and recovery, and gold-in-circuit moving between periods. A large residual means the decomposition sequence is wrong.
+	measure 'Bridge Residual (oz)' =
+			[Au Produced (Annual)] - [Bridge Base (oz)]
+			    - [Tonnage Effect (oz)] - [Grade Effect (oz)] - [Recovery Effect (oz)]
+		formatString: #,##0;(#,##0)
+		displayFolder: 06 Variance Bridge
+		lineageTag: 7e867382-a48c-4c7c-8c2d-12c896588869
+
+	/// Explains why the bridge is currently empty and what is needed to populate it.
+	measure 'Bridge Availability Note' =
+			IF( ISBLANK( [Actual Tonnes (Annual)] ) || ISBLANK( [Plan Tonnes (Matched Years)] ),
+			    "No overlapping year with complete data. The LOM plan starts in 2025; FY2025 mill tonnes, " &
+			    "grade and recovery are not yet extracted because the January 2026 release carried ounces " &
+			    "only. Add them from the Q4/FY2025 results release and this bridge populates.",
+			    BLANK() )
+		displayFolder: 06 Variance Bridge
+		lineageTag: 7edac586-c5ea-44a1-86c5-7b635a4609df
+
+	/// GUARD MEASURE. A tonnage-weighted grade across mines with different commodities and deposit types is arithmetically correct but physically meaningless - Rainy River is a gold open pit, New Afton a copper-gold block cave. Place beside any grade visual.
+	measure 'Grade Blend Check' =
+			VAR Mines = DISTINCTCOUNT( Actuals_KPI[Mine] )
+			VAR Commodities =
+			    CALCULATE( DISTINCTCOUNT( Dim_Mine[Commodity] ),
+			        FILTER( Dim_Mine, Dim_Mine[Method] <> "Portfolio roll-up" ) )
+			RETURN
+			IF( Mines > 1,
+			    "WARNING: grade blended across " & Mines & " mines spanning " & Commodities &
+			    " commodity types. The number is arithmetically correct but describes no real orebody. " &
+			    "Slice by Mine before reading any grade.",
+			    BLANK() )
+		displayFolder: 02 Data Integrity
+		lineageTag: c3963db5-ea58-43fa-9878-44304daf780b
+
+	/// Single card covering every silent-error guard: period grain, grade blending across mines, and mixed restatement vintages.
+	measure 'Model Integrity Status' =
+			VAR g = [Period Grain Check]
+			VAR b = [Grade Blend Check]
+			VAR v = [Vintage Check]
+			VAR msgs =
+			    CONCATENATEX(
+			        FILTER( { g, b, v }, NOT ISBLANK( [Value] ) ),
+			        [Value], "  |  " )
+			RETURN
+			IF( msgs = "" || ISBLANK( msgs ),
+			    "Filter context is clean: single period grain, single mine, single reporting vintage.",
+			    msgs )
+		displayFolder: 02 Data Integrity
+		lineageTag: b86cf4ca-7c3f-46ad-9b45-3cde02572c6e
+
+	/// Explains the Consolidated row rather than leaving it silently empty. Consolidated exists only to carry portfolio-level guidance; it has no operating KPIs of its own.
+	measure 'Roll-up Row Note' =
+			IF(
+			    SELECTEDVALUE( Dim_Mine[Is Operation] ) = FALSE(),
+			    "Portfolio roll-up. Carries consolidated guidance only — no mill or mining KPIs. " &
+			    "Filter Dim_Mine[Is Operation] = TRUE for operational visuals.",
+			    BLANK() )
+		displayFolder: 02 Data Integrity
+		lineageTag: a88c4b9b-4404-4b6d-b819-cb0537037dcf
+
+	/// Default reporting view. All core measures should be read against this vintage unless a restatement is being examined deliberately.
+	measure 'Au Produced (as first reported)' = CALCULATE( [Au Produced (oz)], Actuals_KPI[Vintage] = "As first reported" )
+		formatString: #,##0
+		displayFolder: 12 Restatements
+		lineageTag: 246b5fb0-88f2-44e3-822f-98be8f4f5df8
+
+	measure 'Au Produced (restated)' = CALCULATE( [Au Produced (oz)], Actuals_KPI[Vintage] = "Restated" )
+		formatString: #,##0
+		displayFolder: 12 Restatements
+		lineageTag: e7d77d00-6d75-48d3-a8c5-3db9ba72f22c
+
+	/// Ounces added or removed by a later restatement. Only non-blank where the issuer has restated a period.
+	measure 'Restatement Delta (oz)' =
+			VAR r = [Au Produced (restated)]
+			VAR o = [Au Produced (as first reported)]
+			RETURN IF( NOT ISBLANK( r ) && NOT ISBLANK( o ), r - o )
+		formatString: #,##0;(#,##0)
+		displayFolder: 12 Restatements
+		lineageTag: 3879ab87-55e3-4bec-b25a-0e9e0ead44b3
+
+	measure 'Restatement Delta (%)' =
+			VAR d = [Restatement Delta (oz)]
+			VAR o = [Au Produced (as first reported)]
+			RETURN IF( NOT ISBLANK( d ) && o <> 0, DIVIDE( d, o ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 12 Restatements
+		lineageTag: bb4dec92-668c-46fd-87aa-4902b7703ab6
+
+	/// GUARD MEASURE. Original and restated rows describe the SAME tonnes. Summing across them double-counts. Fact_Recon already excludes restated rows; this protects any visual built directly on Actuals_KPI.
+	measure 'Vintage Check' =
+			VAR Vintages = DISTINCTCOUNT( Actuals_KPI[Vintage] )
+			RETURN
+			IF( Vintages > 1,
+			    "WARNING: both original and restated rows are in context. They describe the same tonnes " &
+			    "and must not be summed. Filter Vintage, or use the 12 Restatements measures to compare them.",
+			    BLANK() )
+		displayFolder: 02 Data Integrity
+		lineageTag: 35dded10-c16a-42d2-a4dd-565b273da19c
+
+	/// Average daily throughput against the mine's nameplate capacity. Requires a single mine in context - nameplate is mine-specific.
+	measure 'Mill Utilisation (%)' =
+			DIVIDE(
+			    AVERAGE( Actuals_KPI[Milled tpd] ),
+			    SELECTEDVALUE( Dim_Mine[Nameplate tpd] ) )
+		formatString: 0.0%
+		displayFolder: 01 Core
+		lineageTag: 69c69cdd-7261-4f95-bcd1-96d4a05aefec
+
+	/// Font-colour driver for the Model Integrity Status strip. Red when the guard message contains WARNING, muted grey for the clean-context message. Never colour alone -- the strip also carries the word WARNING itself as the second encoding.
+	measure 'Integrity Strip Color' =
+			IF( FIND( "WARNING", [Model Integrity Status], 1, 0 ) > 0, "#E45757", "#6D7682" )
+		displayFolder: 02 Data Integrity
+		lineageTag: 4b8f6c2a-9e17-4d53-a08c-2f9e6b4c8a13
+
+	/// F-factor colour band, symmetric around 1.00. An orebody under-called by 10% has failed exactly as badly as one over-called by 10%, so the bands never treat >1.10 as "good".
+	measure 'Plan Attainment Tonnes Color' =
+			VAR f = [Plan Attainment Tonnes]
+			RETURN
+			SWITCH( TRUE(),
+			    ISBLANK( f ), BLANK(),
+			    f >= 0.98 && f <= 1.02, "#57C84D",
+			    ( f >= 0.95 && f < 0.98 ) || ( f > 1.02 && f <= 1.05 ), "#E9C84F",
+			    ( f >= 0.90 && f < 0.95 ) || ( f > 1.05 && f <= 1.10 ), "#F4A261",
+			    "#E45757" )
+		displayFolder: 05 Reconciliation
+		lineageTag: 7d3a9f51-6c28-4e94-b075-3a8c1f6e9d42
+
+	/// F-factor colour band, symmetric around 1.00. See 'Plan Attainment Tonnes Color'.
+	measure 'Plan Attainment Grade Color' =
+			VAR f = [Plan Attainment Grade]
+			RETURN
+			SWITCH( TRUE(),
+			    ISBLANK( f ), BLANK(),
+			    f >= 0.98 && f <= 1.02, "#57C84D",
+			    ( f >= 0.95 && f < 0.98 ) || ( f > 1.02 && f <= 1.05 ), "#E9C84F",
+			    ( f >= 0.90 && f < 0.95 ) || ( f > 1.05 && f <= 1.10 ), "#F4A261",
+			    "#E45757" )
+		displayFolder: 05 Reconciliation
+		lineageTag: 2e6b8d43-5f19-4a76-9c3e-8b1d5a9f6c27
+
+	/// F-factor colour band, symmetric around 1.00. See 'Plan Attainment Tonnes Color'. Drives the colour on the Executive Summary KPI card, the Attainment Matrix and the reconciliation summary table.
+	measure 'Plan Attainment Metal Color' =
+			VAR f = [Plan Attainment Metal]
+			RETURN
+			SWITCH( TRUE(),
+			    ISBLANK( f ), BLANK(),
+			    f >= 0.98 && f <= 1.02, "#57C84D",
+			    ( f >= 0.95 && f < 0.98 ) || ( f > 1.02 && f <= 1.05 ), "#E9C84F",
+			    ( f >= 0.90 && f < 0.95 ) || ( f > 1.05 && f <= 1.10 ), "#F4A261",
+			    "#E45757" )
+		displayFolder: 05 Reconciliation
+		lineageTag: 9c1e4f76-3a52-4d68-b0e7-6f9a2c5d8b34
+
+	column Mine
+		dataType: string
+		lineageTag: 84c85fbb-8f2b-4479-b4b5-82285383e62b
+		summarizeBy: none
+		sourceColumn: Mine
+
+	column Period
+		dataType: string
+		lineageTag: 2c619d84-b9c2-4dd6-bb15-2d425515673e
+		summarizeBy: none
+		sourceColumn: Period
+
+	column Type
+		dataType: string
+		lineageTag: a775e5a4-d3d1-4603-a3f6-c0deb3927106
+		summarizeBy: none
+		sourceColumn: Type
+
+	column Days
+		dataType: int64
+		lineageTag: 40c3b7d2-ca6b-4db2-b451-1c1b4d5c3a5f
+		summarizeBy: sum
+		sourceColumn: Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'OP Mined tpd'
+		dataType: double
+		lineageTag: 8daeeb81-3cd1-4a57-9ea2-c0dbc3d7c9b0
+		summarizeBy: sum
+		sourceColumn: OP Mined tpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'OP Ore tpd'
+		dataType: double
+		lineageTag: 078dbb81-f974-469f-b78c-238522e9310f
+		summarizeBy: sum
+		sourceColumn: OP Ore tpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Op Waste tpd'
+		dataType: double
+		lineageTag: c825277f-c1ab-4077-8019-5d4765f603de
+		summarizeBy: sum
+		sourceColumn: Op Waste tpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cap Waste tpd'
+		dataType: double
+		lineageTag: 78ffa710-958d-40a9-b173-ff0b5f31b337
+		summarizeBy: sum
+		sourceColumn: Cap Waste tpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Waste tpd'
+		dataType: double
+		lineageTag: 41a7286e-8353-42ac-90c5-65e70a360489
+		summarizeBy: sum
+		sourceColumn: Total Waste tpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Strip Ratio'
+		dataType: double
+		lineageTag: 6ffa13d9-c5b5-46df-b699-94bc4b0831bc
+		summarizeBy: sum
+		sourceColumn: Strip Ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'UG Ore tpd'
+		dataType: double
+		lineageTag: 246a093a-4887-4efe-8bc9-7c99b91ff4f9
+		summarizeBy: sum
+		sourceColumn: UG Ore tpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'UG Waste tpd'
+		dataType: double
+		lineageTag: d8e0f013-4950-47b7-8994-6d7225ae459e
+		summarizeBy: sum
+		sourceColumn: UG Waste tpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lat Dev m'
+		dataType: double
+		lineageTag: c7050716-2b4b-407d-8252-90247ef751dd
+		summarizeBy: sum
+		sourceColumn: Lat Dev m
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Milled tpd'
+		dataType: double
+		lineageTag: 489f1248-6f2d-4504-a5fe-9f9cbc74de20
+		summarizeBy: sum
+		sourceColumn: Milled tpd
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Au Grade g/t'
+		dataType: double
+		lineageTag: 43aea140-527f-4166-9358-0941338d3243
+		summarizeBy: sum
+		sourceColumn: Au Grade g/t
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Au Rec %'
+		dataType: double
+		lineageTag: 27b00805-a07e-4888-9c19-594f6e0d317a
+		summarizeBy: sum
+		sourceColumn: Au Rec %
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Au Produced oz'
+		dataType: double
+		lineageTag: 77467c17-75cd-4cef-92b1-9ee6d111fbba
+		summarizeBy: sum
+		sourceColumn: Au Produced oz
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cu Grade %'
+		dataType: double
+		lineageTag: d81168aa-9884-4bda-9ec3-ff5c1891679a
+		summarizeBy: sum
+		sourceColumn: Cu Grade %
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cu Rec %'
+		dataType: double
+		lineageTag: 1267ec08-3892-4984-a638-91def314795a
+		summarizeBy: sum
+		sourceColumn: Cu Rec %
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cu Produced Mlb'
+		dataType: double
+		lineageTag: c44b0245-def3-4098-b84c-130314abd325
+		summarizeBy: sum
+		sourceColumn: Cu Produced Mlb
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Source Ref'
+		dataType: string
+		lineageTag: d1774c62-769e-46d1-a1c5-a3fb376cec03
+		summarizeBy: none
+		sourceColumn: Source Ref
+
+	column PeriodEnd
+		dataType: dateTime
+		lineageTag: 4bec8ffd-5e63-4be7-9882-6dc81836c4c9
+		summarizeBy: none
+		sourceColumn: PeriodEnd
+
+	column 'Tonnes Milled'
+		dataType: double
+		isHidden
+		lineageTag: cb3dec9f-9b4f-42e3-be08-63486cb6a50d
+		summarizeBy: sum
+		sourceColumn: Tonnes Milled
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Contained Au oz'
+		dataType: double
+		isHidden
+		lineageTag: 8929884a-ed64-4fa6-93f4-41a24ab9cb39
+		summarizeBy: sum
+		sourceColumn: Contained Au oz
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Recovered Au oz'
+		dataType: double
+		isHidden
+		lineageTag: 103a0a75-ae96-4ed5-a658-a6e896d4ad69
+		summarizeBy: sum
+		sourceColumn: Recovered Au oz
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ore Mined t'
+		dataType: double
+		isHidden
+		lineageTag: 20798813-9f4b-4921-8ed2-01ebd06cd41e
+		summarizeBy: sum
+		sourceColumn: Ore Mined t
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Waste Mined t'
+		dataType: double
+		isHidden
+		lineageTag: ead71a27-0f51-494f-bc95-c0ec5c5a78c9
+		summarizeBy: sum
+		sourceColumn: Waste Mined t
+
+		annotation SummarizationSetBy = Automatic
+
+	column Scenario
+		dataType: string
+		lineageTag: 9b68eb13-3a0e-483b-9c6e-ee45fb326bff
+		summarizeBy: none
+		sourceColumn: Scenario
+
+	/// Distinguishes originally-reported figures from later restatements. Never sum across vintages.
+	column Vintage
+		dataType: string
+		lineageTag: bd7c4b05-2f27-4f49-b8cb-f7213493cb00
+		summarizeBy: none
+		sourceColumn: Vintage
+
+	/// Period label with any restatement suffix stripped, used for date parsing and for pairing a restated row with its original.
+	column 'Period Base'
+		dataType: string
+		lineageTag: 87dabfca-5f3b-42df-8f1a-986814eb90b9
+		summarizeBy: none
+		sourceColumn: Period Base
+
+	partition Actuals_KPI = m
+		mode: import
+		source =
+				let
+				    Source   = Excel.Workbook(File.Contents(SourceFile), null, true),
+				    Sheet    = Source{[Item="Actuals_KPI", Kind="Sheet"]}[Data],
+				    Skipped  = Table.Skip(Sheet, 3),
+				    Promoted = Table.PromoteHeaders(Skipped, [PromoteAllScalars=true]),
+				    Kept     = Table.SelectRows(Promoted, each [Period] <> null and [Period] <> ""),
+				    Cols     = Table.SelectColumns(Kept, {"Mine","Period","Type","Days","OP Mined tpd","OP Ore tpd","Op Waste tpd","Cap Waste tpd","Total Waste tpd","Strip Ratio","UG Ore tpd","UG Waste tpd","Lat Dev m","Milled tpd","Au Grade g/t","Au Rec %","Au Produced oz","Cu Grade %","Cu Rec %","Cu Produced Mlb","Source Ref"}),
+				    Typed    = Table.TransformColumnTypes(Cols, {{"Mine", type text},{"Period", type text},{"Type", type text},{"Days", Int64.Type},{"OP Mined tpd", type number},{"OP Ore tpd", type number},{"Op Waste tpd", type number},{"Cap Waste tpd", type number},{"Total Waste tpd", type number},{"Strip Ratio", type number},{"UG Ore tpd", type number},{"UG Waste tpd", type number},{"Lat Dev m", type number},{"Milled tpd", type number},{"Au Grade g/t", type number},{"Au Rec %", type number},{"Au Produced oz", type number},{"Cu Grade %", type number},{"Cu Rec %", type number},{"Cu Produced Mlb", type number},{"Source Ref", type text}}),
+				
+				    // Restatement handling. The workbook carries both vintages of New Afton 2024
+				    // deliberately - the original figures and the 15 Jan 2026 restatement. They
+				    // must never be summed together, so each row is tagged and a clean period
+				    // label is derived for date parsing.
+				    WithVintage = Table.AddColumn(Typed, "Vintage", each
+				                      if Text.Contains([Period], "restated") then "Restated"
+				                      else "As first reported", type text),
+				    WithBase    = Table.AddColumn(WithVintage, "Period Base", each
+				                      Text.Trim( Text.Replace([Period], "(restated)", "") ), type text),
+				
+				    WithEnd  = Table.AddColumn(WithBase, "PeriodEnd", each
+				                   let p = [Period Base], yr = Number.FromText(Text.End(p, 4))
+				                   in  if Text.StartsWith(p, "Q")  then Date.EndOfQuarter(#date(yr, Number.FromText(Text.Middle(p,1,1)) * 3, 1))
+				                       else if Text.StartsWith(p, "FY") then #date(yr, 12, 31)
+				                       else if Text.StartsWith(p, "9M") then #date(yr, 9, 30)
+				                       else null, type date),
+				    WithT    = Table.AddColumn(WithEnd, "Tonnes Milled", each if [#"Milled tpd"] = null then null else [#"Milled tpd"] * [Days], type number),
+				    WithAu   = Table.AddColumn(WithT, "Contained Au oz", each if [#"Tonnes Milled"] = null or [#"Au Grade g/t"] = null then null else [#"Tonnes Milled"] * [#"Au Grade g/t"] / 31.1035, type number),
+				    WithRec  = Table.AddColumn(WithAu, "Recovered Au oz", each if [#"Contained Au oz"] = null or [#"Au Rec %"] = null then null else [#"Contained Au oz"] * [#"Au Rec %"], type number),
+				    WithOre  = Table.AddColumn(WithRec, "Ore Mined t", each ((if [#"OP Ore tpd"] = null then 0 else [#"OP Ore tpd"]) + (if [#"UG Ore tpd"] = null then 0 else [#"UG Ore tpd"])) * [Days], type number),
+				    WithWst  = Table.AddColumn(WithOre, "Waste Mined t", each if [#"Total Waste tpd"] = null then null else [#"Total Waste tpd"] * [Days], type number),
+				    Final    = Table.AddColumn(WithWst, "Scenario", each "Actual", type text)
+				in
+				    Final
+
