@@ -1,0 +1,122 @@
+table Guidance
+	lineageTag: dff33cb6-57e7-4bdd-a01d-5a4906a4cbde
+
+	measure 'Guidance Low' = SUM( Guidance[Low] )
+		formatString: #,##0
+		displayFolder: 09 Guidance
+		lineageTag: 1ce5ea36-addd-44c4-b8b3-d382cbc5231d
+
+	measure 'Guidance High' = SUM( Guidance[High] )
+		formatString: #,##0
+		displayFolder: 09 Guidance
+		lineageTag: 4cbdf97c-3f70-4cd4-a556-a0695bf0d41a
+
+	measure 'Guidance Midpoint' = DIVIDE( [Guidance Low] + [Guidance High], 2 )
+		formatString: #,##0
+		displayFolder: 09 Guidance
+		lineageTag: e3a7ef96-5378-4425-95b5-027978de09bd
+
+	measure 'Guidance Actual' = SUM( Guidance[Actual] )
+		formatString: #,##0
+		displayFolder: 09 Guidance
+		lineageTag: 341bbb8b-8649-412f-b594-e149e5e5c923
+
+	/// Actual against the midpoint of the disclosed range. Guarded so empty mine/metric combinations return blank rather than -100%.
+	measure 'Guidance vs Midpoint' =
+			IF(
+			    ISBLANK( [Guidance Actual] ) || ISBLANK( [Guidance Midpoint] ),
+			    BLANK(),
+			    DIVIDE( [Guidance Actual], [Guidance Midpoint] ) - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 09 Guidance
+		lineageTag: a7a50f8e-3ad5-4aae-bc7f-60e037957789
+
+	/// Classifies the outcome against the disclosed range rather than trusting the narrative wording.
+	measure 'Guidance Outcome Test' =
+			SWITCH( TRUE(),
+			    ISBLANK( [Guidance Actual] ), BLANK(),
+			    [Guidance Actual] > [Guidance High], "Above range",
+			    [Guidance Actual] < [Guidance Low], "Below range",
+			    "Within range" )
+		displayFolder: 09 Guidance
+		lineageTag: 429a5698-cc8e-4483-8e77-bbeeaf66bd5e
+
+	column Year
+		dataType: int64
+		lineageTag: 73dbbdd5-6f46-4586-a408-0e94c8402e62
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mine
+		dataType: string
+		lineageTag: a7d70905-fe68-46bd-9495-ca3a50dc112c
+		summarizeBy: none
+		sourceColumn: Mine
+
+	column Metric
+		dataType: string
+		lineageTag: 73bff183-f431-4166-9eba-6bec562bee9b
+		summarizeBy: none
+		sourceColumn: Metric
+
+	column Low
+		dataType: double
+		lineageTag: 4ec56642-43c7-4169-8d4b-e2c04d15dc8a
+		summarizeBy: sum
+		sourceColumn: Low
+
+		annotation SummarizationSetBy = Automatic
+
+	column High
+		dataType: double
+		lineageTag: 2b82aa4e-d6e8-437e-b5d1-873fb565ca1c
+		summarizeBy: sum
+		sourceColumn: High
+
+		annotation SummarizationSetBy = Automatic
+
+	column Midpoint
+		dataType: double
+		lineageTag: 097a7d69-5e28-487c-8aaa-b379e70ccf63
+		summarizeBy: sum
+		sourceColumn: Midpoint
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual
+		dataType: double
+		lineageTag: 03babaac-f6ef-419c-9ff4-2c3ae2df98bf
+		summarizeBy: sum
+		sourceColumn: Actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column Outcome
+		dataType: string
+		lineageTag: c1fc0716-d2e7-4997-9213-c098ab319758
+		summarizeBy: none
+		sourceColumn: Outcome
+
+	column PeriodEnd
+		dataType: dateTime
+		lineageTag: 96c42c7f-0a0b-42fa-8dcb-edd39bddf3da
+		summarizeBy: none
+		sourceColumn: PeriodEnd
+
+	partition Guidance = m
+		mode: import
+		source =
+				let
+				    Source   = Excel.Workbook(File.Contents("C:\Users\pinak\Downloads\Ore_Reconciliation_Data.xlsx"), null, true),
+				    Sheet    = Source{[Item="Guidance", Kind="Sheet"]}[Data],
+				    Skipped  = Table.Skip(Sheet, 3),
+				    Promoted = Table.PromoteHeaders(Skipped, [PromoteAllScalars=true]),
+				    Kept     = Table.SelectRows(Promoted, each Value.Is([Year], type number)),
+				    Cols     = Table.SelectColumns(Kept, {"Year","Mine","Metric","Low","High","Midpoint","Actual","Outcome"}),
+				    Typed    = Table.TransformColumnTypes(Cols, {{"Year", Int64.Type},{"Mine", type text},{"Metric", type text},{"Low", type number},{"High", type number},{"Midpoint", type number},{"Actual", type number},{"Outcome", type text}}),
+				    Final    = Table.AddColumn(Typed, "PeriodEnd", each #date([Year], 12, 31), type date)
+				in
+				    Final
+

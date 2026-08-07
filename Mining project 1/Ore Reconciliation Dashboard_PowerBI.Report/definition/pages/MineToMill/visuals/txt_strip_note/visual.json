@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "txt_strip_note",
+  "position": {
+    "x": 170,
+    "y": 672,
+    "z": 21,
+    "height": 18,
+    "width": 480,
+    "tabOrder": 21
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Recomputed from tonnes, not averaged from the reported ratio.",
+                    "textStyle": {
+                      "fontSize": "9px",
+                      "fontFamily": "Segoe UI",
+                      "color": "#9CA6B4"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

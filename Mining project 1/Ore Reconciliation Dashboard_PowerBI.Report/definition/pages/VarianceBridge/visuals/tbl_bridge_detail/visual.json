@@ -1,0 +1,174 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "tbl_bridge_detail",
+  "position": {
+    "x": 890,
+    "y": 190,
+    "z": 18,
+    "height": 340,
+    "width": 250,
+    "tabOrder": 18
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Actuals_KPI"
+                    }
+                  },
+                  "Property": "Bridge Base (oz)"
+                }
+              },
+              "queryRef": "Actuals_KPI.Bridge Base (oz)",
+              "nativeQueryRef": "Bridge Base (oz)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Actuals_KPI"
+                    }
+                  },
+                  "Property": "Tonnage Effect (oz)"
+                }
+              },
+              "queryRef": "Actuals_KPI.Tonnage Effect (oz)",
+              "nativeQueryRef": "Tonnage Effect (oz)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Actuals_KPI"
+                    }
+                  },
+                  "Property": "Grade Effect (oz)"
+                }
+              },
+              "queryRef": "Actuals_KPI.Grade Effect (oz)",
+              "nativeQueryRef": "Grade Effect (oz)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Actuals_KPI"
+                    }
+                  },
+                  "Property": "Recovery Effect (oz)"
+                }
+              },
+              "queryRef": "Actuals_KPI.Recovery Effect (oz)",
+              "nativeQueryRef": "Recovery Effect (oz)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Actuals_KPI"
+                    }
+                  },
+                  "Property": "Au Produced (Annual)"
+                }
+              },
+              "queryRef": "Actuals_KPI.Au Produced (Annual)",
+              "nativeQueryRef": "Au Produced (Annual)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Actuals_KPI"
+                    }
+                  },
+                  "Property": "Bridge Residual (oz)"
+                }
+              },
+              "queryRef": "Actuals_KPI.Bridge Residual (oz)",
+              "nativeQueryRef": "Bridge Residual (oz)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bridge detail'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "background": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2B3139'"
+                    }
+                  }
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table of the six bridge measures: base, tonnage effect, grade effect, recovery effect, actual production, and residual.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

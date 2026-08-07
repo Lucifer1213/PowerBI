@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "hdr_title",
+  "position": {
+    "x": 24,
+    "y": 12,
+    "z": 1,
+    "height": 32,
+    "width": 500,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "ORE RECONCILIATION ",
+                    "textStyle": {
+                      "fontSize": "20px",
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#FFFFFF"
+                    }
+                  },
+                  {
+                    "value": "DASHBOARD",
+                    "textStyle": {
+                      "fontSize": "20px",
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#F2B233"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

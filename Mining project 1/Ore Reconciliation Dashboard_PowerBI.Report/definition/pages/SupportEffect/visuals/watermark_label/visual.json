@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "watermark_label",
+  "position": {
+    "x": 980,
+    "y": 8,
+    "z": 18,
+    "height": 30,
+    "width": 290,
+    "tabOrder": 18
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "SIMULATED DATA",
+                    "textStyle": {
+                      "fontSize": "14px",
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#A46BE5",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "right"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

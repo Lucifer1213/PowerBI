@@ -1,0 +1,31 @@
+table Dim_Scenario
+	lineageTag: bcf2ccc9-9216-4cb2-a38c-fbeb9b5e2ba0
+
+	column Scenario
+		lineageTag: c4c340fd-84ee-4c16-a7fd-220ca22ba042
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Scenario]
+		sortByColumn: Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sort
+		isHidden
+		formatString: 0
+		lineageTag: a1c6db7e-1baf-44f7-90b3-fa3358f989ae
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Scenario = calculated
+		mode: import
+		source =
+				
+				DATATABLE( "Scenario", STRING, "Sort", INTEGER,
+				    { {"Plan", 1}, {"Actual", 2}, {"Restated", 3} } )
+
+	annotation PBI_Id = 50460a9d1edc4a1b80811e5de0868704
+

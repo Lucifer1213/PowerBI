@@ -1,0 +1,83 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "txt_callout",
+  "position": {
+    "x": 670,
+    "y": 530,
+    "z": 23,
+    "height": 130,
+    "width": 470,
+    "tabOrder": 23
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Simulation reproduces a disclosed result. Rainy River's 2025 technical report states the reserve model differs from grade control by +4% tonnes, -3% grade, +1% metal (S1.7, p.21). At a 0.30 g/t cut-off this independently generated model gives +7% tonnes, -6% grade, metal within 1% — same direction, same shape, no tuning toward the published figure.",
+                    "textStyle": {
+                      "fontSize": "11px",
+                      "fontFamily": "Segoe UI",
+                      "color": "#C9CED6"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The 2018 feasibility study put a price on the same effect: LOM open-pit gold fell 391,000 oz purely from modelling at 10 m blocks instead of 5 m.",
+                    "textStyle": {
+                      "fontSize": "11px",
+                      "fontFamily": "Segoe UI",
+                      "color": "#C9CED6"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#252A31'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "txt_method_note",
+  "position": {
+    "x": 170,
+    "y": 665,
+    "z": 20,
+    "height": 24,
+    "width": 970,
+    "tabOrder": 20
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Effects are additive only in this sequence — later variables held at plan while earlier ones move to actual. Reordering breaks closure.",
+                    "textStyle": {
+                      "fontSize": "9px",
+                      "fontFamily": "Segoe UI",
+                      "color": "#6D7682"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+table Source_Register
+	lineageTag: c0a39ee4-e7b1-4a72-a77e-9b273fc96758
+
+	measure 'Sources Cited' = DISTINCTCOUNT( Source_Register[Ref] )
+		formatString: #,##0
+		displayFolder: 02 Data Integrity
+		lineageTag: 00d99136-7eb6-447f-825b-a7ec74dfa4eb
+
+	measure 'Sources Verified' = CALCULATE( DISTINCTCOUNT( Source_Register[Ref] ), Source_Register[Verified] = "YES" )
+		formatString: #,##0
+		displayFolder: 02 Data Integrity
+		lineageTag: 127e9c09-c9b7-4934-ab77-31758c9cc016
+
+	/// Share of cited sources personally checked against the source page. Table 14-14 (p.139) is deliberately marked NOT READ.
+	measure 'Verification Rate' = DIVIDE( [Sources Verified], [Sources Cited] )
+		formatString: 0.0%
+		displayFolder: 02 Data Integrity
+		lineageTag: da8c90b8-60a7-4822-8a63-29754da8eecf
+
+	measure 'Last Refresh' = "Data refreshed " & FORMAT( NOW(), "dd MMM yyyy HH:mm" )
+		displayFolder: 02 Data Integrity
+		lineageTag: ef0b29c0-46cb-4282-88f9-fde0bc0eda04
+
+	column Ref
+		dataType: string
+		lineageTag: 39497155-b815-435c-924e-54fe72ec2a00
+		summarizeBy: none
+		sourceColumn: Ref
+
+	column Mine
+		dataType: string
+		lineageTag: c30a930c-abc8-4626-a31e-f90e17031685
+		summarizeBy: none
+		sourceColumn: Mine
+
+	column Document
+		dataType: string
+		lineageTag: 41c0201a-76bc-4620-8945-f2d415eef660
+		summarizeBy: none
+		sourceColumn: Document
+
+	column 'Document Type'
+		dataType: string
+		lineageTag: 09f7cb8d-670e-4bbb-9664-7a236f277540
+		summarizeBy: none
+		sourceColumn: Document Type
+
+	column Effective
+		dataType: string
+		lineageTag: c3bc62bc-7536-4b37-ba68-34062a721e7c
+		summarizeBy: none
+		sourceColumn: Effective
+
+	column 'Table or Section'
+		dataType: string
+		lineageTag: 5cbbf20f-cc66-4fe0-918c-ff9056fe4eb2
+		summarizeBy: none
+		sourceColumn: Table or Section
+
+	column Page
+		dataType: string
+		lineageTag: 99246b34-a2e4-44cf-8822-56d2e6b65fd5
+		summarizeBy: none
+		sourceColumn: Page
+
+	column URL
+		dataType: string
+		lineageTag: 669fb9eb-a350-40ad-a499-1cb03eb048c0
+		summarizeBy: none
+		sourceColumn: URL
+
+	column Verified
+		dataType: string
+		lineageTag: 46549a42-d288-4328-b605-ae915a8d9526
+		summarizeBy: none
+		sourceColumn: Verified
+
+	partition Source_Register = m
+		mode: import
+		source =
+				let
+				    Source   = Excel.Workbook(File.Contents(SourceFile), null, true),
+				    Sheet    = Source{[Item="Source_Register", Kind="Sheet"]}[Data],
+				    Skipped  = Table.Skip(Sheet, 3),
+				    Promoted = Table.PromoteHeaders(Skipped, [PromoteAllScalars=true]),
+				    Kept     = Table.SelectRows(Promoted, each [Mine] <> null and [Mine] <> ""),
+				    Cols     = Table.SelectColumns(Kept, {"Ref","Mine","Document","Type","Effective","Table / Section","Page","URL","Verified"}),
+				    Typed    = Table.TransformColumnTypes(Cols, List.Transform(Table.ColumnNames(Cols), each {_, type text})),
+				    Final    = Table.RenameColumns(Typed, {{"Type","Document Type"},{"Table / Section","Table or Section"}})
+				in
+				    Final
+

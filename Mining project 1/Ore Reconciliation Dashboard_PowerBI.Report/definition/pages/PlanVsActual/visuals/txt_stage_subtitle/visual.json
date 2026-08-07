@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "txt_stage_subtitle",
+  "position": {
+    "x": 170,
+    "y": 452,
+    "z": 18,
+    "height": 24,
+    "width": 480,
+    "tabOrder": 18
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Reserve and plan sit at a mill-feed reference point — already diluted, with mining recovery applied.",
+                    "textStyle": {
+                      "fontSize": "9px",
+                      "fontFamily": "Segoe UI",
+                      "color": "#9CA6B4"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+table Dim_DataLayer
+	lineageTag: 3eba8e69-e2c1-4f18-849e-09b2df35f0f4
+
+	column Layer
+		lineageTag: 07a851c1-536e-4ef1-91db-7c2f4257f177
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Layer]
+		sortByColumn: Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sort
+		isHidden
+		formatString: 0
+		lineageTag: 63b3d5be-423c-4abf-8178-5caef53f3d18
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_DataLayer = calculated
+		mode: import
+		source =
+				
+				DATATABLE( "Layer", STRING, "Sort", INTEGER,
+				    { {"REAL", 1}, {"SIMULATED", 2} } )
+
+	annotation PBI_Id = 2ffe81579e9046bb8b1844bafd5db78a
+

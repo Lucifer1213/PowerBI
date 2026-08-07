@@ -1,0 +1,256 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "tbl_source_register",
+  "position": {
+    "x": 170,
+    "y": 270,
+    "z": 20,
+    "height": 250,
+    "width": 970,
+    "tabOrder": 20
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source_Register"
+                    }
+                  },
+                  "Property": "Ref"
+                }
+              },
+              "queryRef": "Source_Register.Ref",
+              "nativeQueryRef": "Ref"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source_Register"
+                    }
+                  },
+                  "Property": "Document"
+                }
+              },
+              "queryRef": "Source_Register.Document",
+              "nativeQueryRef": "Document"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source_Register"
+                    }
+                  },
+                  "Property": "Table or Section"
+                }
+              },
+              "queryRef": "Source_Register.Table or Section",
+              "nativeQueryRef": "Table or Section"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source_Register"
+                    }
+                  },
+                  "Property": "Page"
+                }
+              },
+              "queryRef": "Source_Register.Page",
+              "nativeQueryRef": "Page"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source_Register"
+                    }
+                  },
+                  "Property": "Verified"
+                }
+              },
+              "queryRef": "Source_Register.Verified",
+              "nativeQueryRef": "Verified"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source_Register"
+                    }
+                  },
+                  "Property": "URL"
+                }
+              },
+              "queryRef": "Source_Register.URL",
+              "nativeQueryRef": "URL"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Every figure traces to a document, table and page'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "background": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2B3139'"
+                    }
+                  }
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Source register table listing every cited reference, its document, table or section, page, verification status and URL.'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Conditional": {
+                      "Cases": [
+                        {
+                          "Condition": {
+                            "Comparison": {
+                              "ComparisonKind": 0,
+                              "Left": {
+                                "Column": {
+                                  "Expression": {
+                                    "SourceRef": {
+                                      "Entity": "Source_Register"
+                                    }
+                                  },
+                                  "Property": "Verified"
+                                }
+                              },
+                              "Right": {
+                                "Literal": {
+                                  "Value": "'YES'"
+                                }
+                              }
+                            }
+                          },
+                          "Value": {
+                            "Literal": {
+                              "Value": "'#57C84D'"
+                            }
+                          }
+                        },
+                        {
+                          "Condition": {
+                            "Comparison": {
+                              "ComparisonKind": 0,
+                              "Left": {
+                                "Column": {
+                                  "Expression": {
+                                    "SourceRef": {
+                                      "Entity": "Source_Register"
+                                    }
+                                  },
+                                  "Property": "Verified"
+                                }
+                              },
+                              "Right": {
+                                "Literal": {
+                                  "Value": "'NOT READ'"
+                                }
+                              }
+                            }
+                          },
+                          "Value": {
+                            "Literal": {
+                              "Value": "'#F4A261'"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "Source_Register.Verified"
+          }
+        }
+      ]
+    }
+  }
+}

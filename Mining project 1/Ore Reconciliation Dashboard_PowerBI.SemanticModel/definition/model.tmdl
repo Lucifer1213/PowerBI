@@ -1,0 +1,32 @@
+model Model
+	culture: en-CA
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-CA
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Actuals_KPI","Plan_LOM","Reserves_Resources","Guidance","Source_Register","LayerB_Simulated"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table Actuals_KPI
+ref table Plan_LOM
+ref table Reserves_Resources
+ref table Guidance
+ref table Source_Register
+ref table LayerB_Simulated
+ref table Dim_Mine
+ref table Dim_PeriodType
+ref table Dim_Scenario
+ref table Dim_DataLayer
+ref table Dim_Source
+ref table Fact_Recon
+ref table Dim_Date
+ref table Bridge_Steps
+
+ref cultureInfo en-CA
+

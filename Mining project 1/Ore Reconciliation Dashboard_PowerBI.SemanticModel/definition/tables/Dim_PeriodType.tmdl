@@ -1,0 +1,46 @@
+table Dim_PeriodType
+	lineageTag: 5b45606f-0263-4a64-81bb-96b25d8b5319
+
+	column 'Period Type'
+		lineageTag: ebbd16d5-d4af-49a4-8093-4ec0e4a2d9bf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Period Type]
+		sortByColumn: Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sort
+		isHidden
+		formatString: 0
+		lineageTag: ca02ecf6-e645-4a31-823c-fb70adb6bd39
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Additive'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 85c3e6a6-8fe3-43de-99fe-dd78c576a4b3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Is Additive]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_PeriodType = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Period Type", STRING, "Sort", INTEGER, "Is Additive", BOOLEAN,
+				    {
+				        {"Quarter",  1, TRUE},
+				        {"9 Months", 2, FALSE},
+				        {"Year",     3, FALSE}
+				    }
+				)
+
+	annotation PBI_Id = 827a928fc19146848129dd5e33f3dd6b
+

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "txt_commentary",
+  "position": {
+    "x": 170,
+    "y": 550,
+    "z": 19,
+    "height": 110,
+    "width": 970,
+    "tabOrder": 19
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Rainy River, FY2025. Plan called for 9,147 kt at 1.06 g/t and 91% recovery — 283,672 oz. Actual delivery was 9,232 kt at 1.05 g/t and 93% recovery — 290,236 oz.",
+                    "textStyle": {
+                      "fontSize": "11px",
+                      "fontFamily": "Segoe UI",
+                      "color": "#C9CED6"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The 6,564 oz beat came from metallurgical recovery (+6,233 oz), not from grade, which came in fractionally below plan (−2,701 oz). Throughput added +2,646 oz. Residual 386 oz (0.13%), which is rounding in the published grade and recovery plus gold-in-circuit timing.",
+                    "textStyle": {
+                      "fontSize": "11px",
+                      "fontFamily": "Segoe UI",
+                      "color": "#C9CED6"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#252A31'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

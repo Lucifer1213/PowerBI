@@ -1,0 +1,72 @@
+relationship Actuals_to_SourceRegister
+	fromColumn: Actuals_KPI.'Source Ref'
+	toColumn: Source_Register.Ref
+
+relationship Actuals_to_Mine
+	fromColumn: Actuals_KPI.Mine
+	toColumn: Dim_Mine.Mine
+
+relationship Actuals_to_PeriodType
+	fromColumn: Actuals_KPI.Type
+	toColumn: Dim_PeriodType.'Period Type'
+
+relationship Actuals_to_Scenario
+	fromColumn: Actuals_KPI.Scenario
+	toColumn: Dim_Scenario.Scenario
+
+relationship Plan_to_Mine
+	fromColumn: Plan_LOM.Mine
+	toColumn: Dim_Mine.Mine
+
+relationship Plan_to_Scenario
+	fromColumn: Plan_LOM.Scenario
+	toColumn: Dim_Scenario.Scenario
+
+relationship Reserves_to_Mine
+	fromColumn: Reserves_Resources.Mine
+	toColumn: Dim_Mine.Mine
+
+relationship Guidance_to_Mine
+	fromColumn: Guidance.Mine
+	toColumn: Dim_Mine.Mine
+
+relationship LayerB_to_DataLayer
+	fromColumn: LayerB_Simulated.DataLayer
+	toColumn: Dim_DataLayer.Layer
+
+relationship Recon_to_Date
+	fromColumn: Fact_Recon.PeriodEnd
+	toColumn: Dim_Date.Date
+
+relationship Recon_to_Mine
+	fromColumn: Fact_Recon.Mine
+	toColumn: Dim_Mine.Mine
+
+relationship Recon_to_Source
+	fromColumn: Fact_Recon.Source
+	toColumn: Dim_Source.Source
+
+relationship Recon_to_Scenario
+	fromColumn: Fact_Recon.Scenario
+	toColumn: Dim_Scenario.Scenario
+
+relationship Recon_to_DataLayer
+	fromColumn: Fact_Recon.Layer
+	toColumn: Dim_DataLayer.Layer
+
+relationship Recon_to_PeriodType
+	fromColumn: Fact_Recon.'Period Type'
+	toColumn: Dim_PeriodType.'Period Type'
+
+relationship Actuals_to_Date
+	fromColumn: Actuals_KPI.PeriodEnd
+	toColumn: Dim_Date.Date
+
+relationship Plan_to_Date
+	fromColumn: Plan_LOM.PeriodEnd
+	toColumn: Dim_Date.Date
+
+relationship Guidance_to_Date
+	fromColumn: Guidance.PeriodEnd
+	toColumn: Dim_Date.Date
+
